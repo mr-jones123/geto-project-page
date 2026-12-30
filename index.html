@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction">
+  <meta name="description" content="Geto is an open-source Android coding agent running standard GGUF looped transformers via llama.cpp with two-gear Hexagon NPU lookahead (w16s3) and zero-generation Spotlight attention compaction (NativeSpotlight).">
+  <meta name="keywords" content="Geto, on-device LLM, looped transformers, mobile NPU, Qualcomm Hexagon, HVX, HMX, lookahead decoding, NativeSpotlight, context compaction, llama.cpp, Android coding agent">
+  <meta name="author" content="Xynil Jhed Lacap">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Geto Project">
+  <meta property="og:title" content="Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction">
+  <meta property="og:description" content="Portable on-device Android coding agent pairing two-gear Hexagon NPU lookahead (1.27x HumanEval, 5.5-6.2x HTML/LaTeX) with zero-generation 4-bit Spotlight compaction (0.9194 ROC-AUC, 4.6x faster than generative summarization, 7.5x faster TTFT).">
+  <meta property="og:url" content="https://mr-jones123.github.io/geto-project-page/">
+  <meta property="og:image" content="https://mr-jones123.github.io/geto-project-page/static/images/tablet_home.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction">
+  <meta name="twitter:description" content="Portable on-device Android coding agent with two-gear NPU lookahead and zero-generation 4-bit attention compaction.">
+  <meta name="twitter:image" content="https://mr-jones123.github.io/geto-project-page/static/images/tablet_home.png">
+
+  <!-- Academic Citation Metadata -->
+  <meta name="citation_title" content="Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction">
+  <meta name="citation_author" content="Lacap, Xynil Jhed">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_pdf_url" content="https://mr-jones123.github.io/geto-project-page/static/pdfs/geto-paper.pdf">
+
+  <meta name="theme-color" content="#1B4F72">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <title>Geto: Practical On-Device Coding Agents | Xynil Jhed Lacap</title>
+
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/favicon.png">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <style>
+    .phone-frame {
+      background: #0a0a0a;
+      border-radius: 28px;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: inline-block;
+      max-width: 310px;
+      width: 100%;
+    }
+    .phone-frame video {
+      border-radius: 20px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.25rem;
+      height: 100%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1B4F72;
+      line-height: 1.15;
+    }
+    .metric-label {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-top: 0.35rem;
+    }
+    .results-table th {
+      background-color: #f4f6f7;
+      font-weight: 700;
+    }
+    .fig-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .fig-card img {
+      width: 100%;
+      border-radius: 6px;
+    }
+    .screenshot-img {
+      max-height: 460px;
+      width: auto !important;
+      margin: 0 auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll to Top Button -->
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Hero Title & Links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <img src="static/images/favicon.png" alt="Geto Orbit Icon" style="width:68px;height:68px;border-radius:16px;margin-bottom:0.85rem;box-shadow:0 6px 18px rgba(0,0,0,0.18);">
+            <h1 class="title is-1 publication-title">Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">
+                <a href="https://github.com/mr-jones123" target="_blank">Xynil Jhed Lacap</a>
+              </span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Independent AI Engineer<br>Preprint &middot; December 2026</span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="static/pdfs/geto-paper.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper (PDF)</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/mr-jones123/geto" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/mr-jones123/geto/releases/tag/v0.1.1" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-android"></i></span>
+                    <span>Download APK (v0.1.1)</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://huggingface.co/the-Xy/Ouro-1.4B-GGUF" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-cube"></i></span>
+                    <span>Ouro-1.4B GGUF</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Metric Highlights -->
+  <section class="section" style="padding-top: 0.5rem; padding-bottom: 2rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-multiline">
+        <div class="column is-3">
+          <div class="metric-card has-text-centered">
+            <div class="metric-value">1.27&times;</div>
+            <div class="metric-label">Median HumanEval speedup on SM8975 NPU (93.3% win rate, &minus;0.9&deg;C cooler)</div>
+          </div>
+        </div>
+        <div class="column is-3">
+          <div class="metric-card has-text-centered">
+            <div class="metric-value">5.5&ndash;6.2&times;</div>
+            <div class="metric-label">Speedup on repeating HTML &amp; LaTeX (96/96 exact on Ouro-1.4B)</div>
+          </div>
+        </div>
+        <div class="column is-3">
+          <div class="metric-card has-text-centered">
+            <div class="metric-value">0.9194</div>
+            <div class="metric-label">On-device ROC-AUC for NativeSpotlight Q4 (vs. 0.6681 BM25, 1.000 on agent memory)</div>
+          </div>
+        </div>
+        <div class="column is-3">
+          <div class="metric-card has-text-centered">
+            <div class="metric-value">7.5&times;</div>
+            <div class="metric-label">Faster next-turn HTP0 TTFT (1,806&nbsp;ms &rarr; 239&nbsp;ms) &amp; 4.6&times; faster than Gen. Summary</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live On-Device Demo Videos (Samsung Galaxy A56) -->
+  <section class="hero is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Live On-Device Demos (Mid-Range Samsung Galaxy A56)</h2>
+        <p class="subtitle is-6 has-text-centered" style="margin-bottom: 1.75rem;">
+          Real screen recordings of <strong>Geto v0.1.1</strong> running 100% locally on an 8&nbsp;GB Samsung Galaxy A56 (Exynos&nbsp;1580, ARM64 CPU fallback &mdash; no cloud, no Termux, RAM-aware KV sizing).
+        </p>
+        <div class="columns is-centered is-variable is-6">
+          <div class="column is-5 has-text-centered">
+            <div class="phone-frame">
+              <video autoplay controls muted loop playsinline preload="metadata">
+                <source src="static/videos/demo_nanbeige_a56.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="has-text-centered" style="margin-top: 0.85rem;">
+              <strong>Nanbeige4.3-3B-Q4_K_M (22&times;2 Loops)</strong><br>
+              <span class="is-size-7 has-text-grey">Live tool inspection (<code>list_files</code>), collapsible <code>&lt;think&gt;</code> reasoning drawer, and real-time native Compose Markdown streaming.</span>
+            </p>
+          </div>
+          <div class="column is-5 has-text-centered">
+            <div class="phone-frame">
+              <video autoplay controls muted loop playsinline preload="metadata">
+                <source src="static/videos/demo_ouro_a56.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="has-text-centered" style="margin-top: 0.85rem;">
+              <strong>Ouro-1.4B-Q4_K_M (24&times;4 Loops)</strong><br>
+              <span class="is-size-7 has-text-grey">96 logical layers running fully offline on an 8&nbsp;GB phone using our Geto-compatible <a href="https://huggingface.co/the-Xy/Ouro-1.4B-GGUF" target="_blank">Ouro-1.4B GGUF</a>.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Running an autonomous coding agent locally on a smartphone confronts two coupled hardware walls: (1) <em>decode memory-bandwidth exhaustion</em>, which hits looped transformers especially hard because compact physical weights must be streamed from DRAM <em>K</em> times per token across <em>K</em> distinct per-loop KV caches, and (2) <em>multi-turn context inflation</em>, where verbose tool outputs and build logs saturate mobile KV memory, inflate Time-to-First-Token (TTFT), and trigger severe thermal throttling.
+            </p>
+            <p>
+              We present <strong>Geto</strong>, an open-source Android coding agent built directly on portable GGUF checkpoints and <code>llama.cpp</code> (<code>ggml-hexagon</code>), introducing two co-designed systems techniques. First, we characterize <code>ggml-hexagon</code>'s <em>two-gear</em> execution cliff between Hexagon Vector eXtension (<strong>HVX</strong>, <em>M</em> &isin; [1, 4]) and Hexagon Matrix eXtension (<strong>HMX</strong>, <em>M</em> &isin; [5, 32]) kernels, and design an <em>anchored carry-over, suffix-length gated lookahead</em> verifier (<code>w16s3</code>) requiring zero precompiled QNN graph binaries and zero auxiliary draft models. Second, we introduce <strong>NativeSpotlight</strong>, a zero-generation context compactor embedded in <code>llama.cpp</code> that extracts post-RoPE query-to-prefix attention from 12 truncated layers of a 4-bit hybrid model (<code>Qwen3.5-0.8B-Q4_K_M</code>) in <em>O(H &middot; C &middot; N)</em> time with attention-sink-preserving softmax, neutral-query subtraction, and neighbor-halo line folding.
+            </p>
+            <p>
+              Evaluated across four physical Qualcomm Snapdragon generations (<strong>SM8650&ndash;SM8975</strong>), <code>w16s3</code> accelerates <code>Nanbeige4.3-3B</code> on graded <em>N</em>=30 HumanEval by <strong>1.27&times; median</strong> (93.3% win rate, up to 1.59&times;, 27/30 vs. 28/30 <code>pass@1</code>, &minus;0.9&deg;C cooler) and repeating HTML/LaTeX by <strong>5.54&times;&ndash;6.16&times;</strong>, while staying thermally cooler (&minus;0.6&deg;C) with identical 22/30 <code>pass@1</code> on <em>N</em>=30 GSM8K. On a 20-case on-device compaction suite on <strong>SM8975</strong>, <strong>NativeSpotlight</strong> achieves <strong>0.9194 ROC-AUC</strong> (1.000 AUC and 100% verbatim recall on multi-turn agent memory) vs. 0.6681 for BM25 and 0.5747 for head-tail truncation, runs <strong>4.6&times; faster</strong> than on-device generative summarization (3.42&nbsp;s vs. 15.64&nbsp;s) under 1.99&nbsp;GB combined peak RSS, and slashes next-turn <code>HTP0</code> TTFT by <strong>7.5&times;</strong> (1,806&nbsp;ms &rarr; 239&nbsp;ms).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture & NPU Diagrams -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Hardware Characterization &amp; System Architecture</h2>
+
+      <div class="fig-card">
+        <img src="static/images/fig_npu_arch.png" alt="Qualcomm Hexagon NPU Two-Gear HVX/HMX Execution and Geto End-to-End Architecture" loading="lazy">
+        <p class="has-text-centered is-size-6" style="margin-top: 0.75rem;">
+          <strong>Figures 1 &amp; 2:</strong> (Top) Mapping input rows onto Qualcomm Hexagon <strong>HVX</strong> (<em>M</em> &le; 4) vs. <strong>HMX</strong> (<em>M</em> &ge; 5) tiles and the measured SM8750 latency cliff. (Bottom) End-to-end architecture of <strong>Geto</strong> pairing CPU-offloaded <strong>NativeSpotlight</strong> with anchored NPU lookahead (<code>w16s3</code>).
+        </p>
+      </div>
+
+      <div class="fig-card">
+        <img src="static/images/fig_lookahead.png" alt="Lookahead Replay Table, Suffix Gate, and Anchored Carry-Over Batch Layout" loading="lazy">
+        <p class="has-text-centered is-size-6" style="margin-top: 0.75rem;">
+          <strong>Figure 3:</strong> Geto's 3-gram <strong>Replay / Lookahead Table</strong>, cold-start-safe <strong>suffix-length gate (<code>s3</code>)</strong>, and single-call <strong>anchored carry-over</strong> batch layout (eliminating the naive verifier's second serial NPU call).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmark Results Tables -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Physical Snapdragon SM8975 Evaluation</h2>
+
+      <div class="content">
+        <h3 class="title is-5">1. Graded Code &amp; Math Performance (<code>Nanbeige4.3-3B-Q4_K_M</code>, <code>HTP0</code> NPU)</h3>
+        <div class="table-container">
+          <table class="table is-bordered is-striped is-hoverable is-fullwidth results-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>HumanEval Serial (<em>N</em>=30)</th>
+                <th>HumanEval <code>w16s3</code> (<em>N</em>=30)</th>
+                <th>GSM8K Serial (<em>N</em>=30)</th>
+                <th>GSM8K <code>w16s3</code> (<em>N</em>=30)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>pass@1</code></strong></td>
+                <td><strong>28/30 (93.3%)</strong></td>
+                <td>27/30 (90.0%)</td>
+                <td><strong>22/30 (73.3%)</strong></td>
+                <td><strong>22/30 (73.3%)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Median Speedup</strong></td>
+                <td>1.00&times;</td>
+                <td><strong>1.27&times;</strong> (IQR 1.18&ndash;1.40&times;)</td>
+                <td>1.00&times;</td>
+                <td>0.97&times; (neutral on prose)</td>
+              </tr>
+              <tr>
+                <td><strong>Win Rate (&gt;1.0&times;)</strong></td>
+                <td>&mdash;</td>
+                <td><strong>93.3% (28/30)</strong></td>
+                <td>&mdash;</td>
+                <td>23.3% (7/30)</td>
+              </tr>
+              <tr>
+                <td><strong>NPU Temp (Med / Max)</strong></td>
+                <td>54.5 / 57.6&deg;C</td>
+                <td><strong>53.6 / 56.7&deg;C (&minus;0.9&deg;C)</strong></td>
+                <td>59.5 / 60.8&deg;C</td>
+                <td><strong>58.9 / 60.2&deg;C (&minus;0.6&deg;C)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>RAM Used (Median)</strong></td>
+                <td>3,418 MB</td>
+                <td>3,432 MB</td>
+                <td>3,424 MB</td>
+                <td>3,424 MB (0 MB overhead)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="title is-5" style="margin-top: 2rem;">2. On-Device Zero-Generation Compaction (20-Case Suite on SM8975, 250-Token Budget)</h3>
+        <div class="table-container">
+          <table class="table is-bordered is-striped is-hoverable is-fullwidth results-table">
+            <thead>
+              <tr>
+                <th>Method (on SM8975)</th>
+                <th>Overall ROC-AUC</th>
+                <th>14-Coding AUC</th>
+                <th>6-Memory AUC</th>
+                <th>Top-5 Hit</th>
+                <th>Fold Recall</th>
+                <th>Avg Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Head-Tail Truncation</td>
+                <td>0.5747</td>
+                <td>0.4953</td>
+                <td>0.760</td>
+                <td>45.0%</td>
+                <td>51.1%</td>
+                <td>0.004 ms</td>
+              </tr>
+              <tr>
+                <td>BM25 (on-device)</td>
+                <td>0.6681</td>
+                <td>0.6199</td>
+                <td>0.888</td>
+                <td>50.0%</td>
+                <td>57.5%</td>
+                <td>2.2 ms</td>
+              </tr>
+              <tr>
+                <td>Generative Summary (<code>HTP0</code>)</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>lossy</td>
+                <td>15,642 ms</td>
+              </tr>
+              <tr style="background-color: #ebf5fb;">
+                <td><strong>NativeSpotlight Q4 (CPU)</strong></td>
+                <td><strong>0.9194</strong></td>
+                <td><strong>0.8848</strong></td>
+                <td><strong>1.000</strong></td>
+                <td><strong>85.0%</strong></td>
+                <td><strong>84.2%</strong></td>
+                <td><strong>3,415 ms (4.6&times; faster)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Screenshots Carousel -->
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Adaptive Phone &amp; Tablet Interface</h2>
+        <div id="results-carousel" class="carousel results-carousel">
+          <div class="item has-text-centered">
+            <img class="screenshot-img" src="static/images/tablet_home.png" alt="Geto Tablet Landscape 2-Pane Home" loading="lazy">
+            <h2 class="subtitle has-text-centered" style="margin-top: 0.75rem;">
+              Adaptive Tablet Landscape UI with permanent Threads sidebar and 2-pane Home.
+            </h2>
+          </div>
+          <div class="item has-text-centered">
+            <img class="screenshot-img" src="static/images/phone_home.png" alt="Geto Phone Home Screen" loading="lazy">
+            <h2 class="subtitle has-text-centered" style="margin-top: 0.75rem;">
+              OLED-black Phone Home screen with OrbitArt dithered Saturn and hardware routing pill.
+            </h2>
+          </div>
+          <div class="item has-text-centered">
+            <img class="screenshot-img" src="static/images/tablet_hf_hub.png" alt="Models and Hugging Face GGUF Search" loading="lazy">
+            <h2 class="subtitle has-text-centered" style="margin-top: 0.75rem;">
+              Built-in Hugging Face GGUF keyword search and one-tap looped-model presets with background Foreground Service downloads.
+            </h2>
+          </div>
+          <div class="item has-text-centered">
+            <img class="screenshot-img" src="static/images/tablet_settings.png" alt="Session Settings Sheet" loading="lazy">
+            <h2 class="subtitle has-text-centered" style="margin-top: 0.75rem;">
+              Session Settings: Model picker, workspace folder, Auto/Hexagon/CPU routing, and Lookahead toggle.
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Embedded Full Paper PDF -->
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Full Technical Paper (9 Pages, Two-Column)</h2>
+        <iframe src="static/pdfs/geto-paper.pdf" width="100%" height="620" style="border: 1px solid #d1d5db; border-radius: 8px;"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section hero is-light" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@article{lacap2026geto,
+  title={Geto: Practical On-Device Coding Agents via Two-Gear NPU Lookahead and Zero-Generation Attention Compaction},
+  author={Lacap, Xynil Jhed},
+  journal={Preprint},
+  year={2026},
+  url={https://mr-jones123.github.io/geto-project-page/}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              <strong>Credits &amp; Acknowledgments:</strong>
+              NativeSpotlight's zero-generation truncated-prefill attention highlighting algorithm, neutral-query subtraction, sink-aware softmax, halo folding, and 14 coding-agent evaluation cases are adapted from <a href="https://github.com/alfredosdpiii/openspotlight-mini/tree/main" target="_blank">openspotlight-mini</a>.
+              Looped-transformer lookahead analysis builds on <a href="https://arxiv.org/abs/2612.08874" target="_blank">LoopTransX</a> (Park et al., 2026).
+              Built on <a href="https://github.com/ggml-org/llama.cpp" target="_blank">llama.cpp</a> and <code>ggml-hexagon</code>.
+            </p>
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              Licensed under <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
